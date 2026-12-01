@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles, UserCheck } from "lucide-react";
-import { SKILL_OPTIONS, SPORT_OPTIONS } from "@/lib/validators";
+import { CITY_OPTIONS, SKILL_OPTIONS, SPORT_OPTIONS } from "@/lib/validators";
 import type { SkillLevel, SportType } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
 
@@ -36,6 +36,7 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [role, setRole] = useState<"PLAYER" | "VENUE_OWNER">("PLAYER");
+  const [city, setCity] = useState("Bengaluru");
   const [neighborhood, setNeighborhood] = useState("Indiranagar");
   const [primarySport, setPrimarySport] = useState<SportType>("Football");
   const [preferredPosition, setPreferredPosition] = useState("All-Rounder");
@@ -75,7 +76,7 @@ export default function AuthPage() {
               email,
               password,
               role,
-              city: "Bengaluru",
+              city,
               neighborhood,
               primarySport,
               preferredPosition,
@@ -143,16 +144,30 @@ export default function AuthPage() {
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-xs font-bold text-slate-600">Account Role</label>
+                    <label className="block text-xs font-bold text-slate-600">Role</label>
                     <select
                       value={role}
                       onChange={(e) => setRole(e.target.value as "PLAYER" | "VENUE_OWNER")}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-xs font-semibold"
                     >
                       <option value="PLAYER">Player / Host</option>
                       <option value="VENUE_OWNER">Venue Partner</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600">City</label>
+                    <select
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-xs font-semibold"
+                    >
+                      {CITY_OPTIONS.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div>
@@ -161,7 +176,7 @@ export default function AuthPage() {
                       required
                       value={neighborhood}
                       onChange={(e) => setNeighborhood(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2.5 text-xs"
                     />
                   </div>
                 </div>

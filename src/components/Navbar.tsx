@@ -29,7 +29,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, setUser, logout, notify } = useAuth();
+  const { user, city, setCity, supportedCities, setUser, logout, notify } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [switchingDemo, setSwitchingDemo] = useState(false);
 
@@ -95,6 +95,23 @@ export function Navbar() {
         </div>
 
         <div className="hidden items-center gap-2.5 md:flex">
+          <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+            <MapPin className="h-3.5 w-3.5 text-emerald-700" />
+            <select
+              aria-label="Select City"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
+            >
+              <option value="ALL">All Cities</option>
+              {supportedCities.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <Link
             href="/host"
             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
@@ -157,6 +174,27 @@ export function Navbar() {
 
       {mobileOpen && (
         <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
+          <div className="mb-3 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+            <span className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
+              <MapPin className="h-3.5 w-3.5 text-emerald-700" /> Active City
+            </span>
+            <select
+              aria-label="Select City Mobile"
+              value={city}
+              onChange={(e) => {
+                setCity(e.target.value);
+                setMobileOpen(false);
+              }}
+              className="bg-transparent text-xs font-extrabold text-slate-900 focus:outline-none"
+            >
+              <option value="ALL">All Cities</option>
+              {supportedCities.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => {
               const Icon = item.icon;

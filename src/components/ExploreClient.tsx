@@ -3,18 +3,23 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { MapPin, Search, SlidersHorizontal, Trophy } from "lucide-react";
-import { SPORT_OPTIONS } from "@/lib/validators";
+import { CITY_OPTIONS, SPORT_OPTIONS } from "@/lib/validators";
 import type { MatchSummary, Venue } from "@/lib/types";
+import { useAuth } from "./AuthProvider";
 import { MatchCard } from "./MatchCard";
 import { VenueCard } from "./VenueCard";
 
 export function ExploreClient({
   initialMatches,
   initialVenues,
+  initialCity = "ALL",
 }: {
   initialMatches: MatchSummary[];
   initialVenues: Venue[];
+  initialCity?: string;
 }) {
+  const { city: globalCity, setCity: setGlobalCity } = useAuth();
+  const activeCity = globalCity || initialCity;
   const [tab, setTab] = useState<"matches" | "venues">("matches");
   const [sport, setSport] = useState<string>("ALL");
   const [venueKind, setVenueKind] = useState<string>("ALL");
@@ -23,43 +28,52 @@ export function ExploreClient({
 
   const filteredMatches = useMemo(() => {
     return initialMatches.filter((m) => {
+      if (activeCity !== "ALL" && m.venueCity !== activeCity) return false;
       if (sport !== "ALL" && m.sport !== sport) return false;
       if (venueKind !== "ALL" && m.venueKind !== venueKind) return false;
       if (query.trim()) {
         const q = query.toLowerCase();
-        const hay = `${m.title} ${m.venueName} ${m.venueNeighborhood} ${m.sport}`.toLowerCase();
+        const hay = `${m.title} ${m.venueName} ${m.venueNeighborhood} ${m.venueCity} ${m.sport}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [initialMatches, sport, venueKind, query]);
+  }, [initialMatches, activeCity, sport, venueKind, query]);
 
   const filteredVenues = useMemo(() => {
     return initialVenues.filter((v) => {
+      if (activeCity !== "ALL" && v.city !== activeCity) return false;
       if (sport !== "ALL" && !v.sportTypes.includes(sport as Venue["sportTypes"][number])) return false;
       if (venueKind !== "ALL" && v.kind !== venueKind) return false;
       if (query.trim()) {
         const q = query.toLowerCase();
-        const hay = `${v.name} ${v.neighborhood} ${v.address} ${v.sportTypes.join(" ")}`.toLowerCase();
+        const hay = `${v.name} ${v.neighborhood} ${v.city} ${v.address} ${v.sportTypes.join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [initialVenues, sport, venueKind, query]);
+  }, [initialVenues, activeCity, sport, venueKind, query]);
 
   const selectedVenue = filteredVenues.find((v) => v.id === selectedVenueId) ?? filteredVenues[0] ?? null;
 
-  // Normalize lat/lng onto 10..90% of interactive SVG map canvas
+  // Normalize lat/lng onto 10..90% of interactive SVG map canvas based on visible venues
   const bounds = useMemo(() => {
-    const lats = initialVenues.map((v) => v.latitude);
-    const lngs = initialVenues.map((v) => v.longitude);
+    const source = filteredVenues.length > 0 ? filteredVenues : initialVenues;
+    const lats = source.map((v) => v.latitude);
+    const lngs = source.map((v) => v.longitude);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const minLng = Math.min(...lngs);
+    const maxLng = Math.max(...lngs);
+    const latPad = Math.max(0.015, (maxLat - minLat) * 0.25);
+    const lngPad = Math.max(0.015, (maxLng - minLng) * 0.25);
     return {
-      minLat: Math.min(...lats, 12.9),
-      maxLat: Math.max(...lats, 12.99),
-      minLng: Math.min(...lngs, 77.57),
-      maxLng: Math.max(...lngs, 77.76),
+      minLat: minLat - latPad,
+      maxLat: maxLat + latPad,
+      minLng: minLng - lngPad,
+      maxLng: maxLng + lngPad,
     };
-  }, [initialVenues]);
+  }, [filteredVenues, initialVenues]);
 
   function projectPin(v: Venue) {
     const x =
@@ -107,6 +121,22 @@ export function ExploreClient({
                 placeholder="Search Indiranagar, Arena 77, 6v6..."
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm focus:border-emerald-500 focus:bg-white focus:outline-none"
               />
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 text-emerald-700" />
+              <select
+                value={activeCity}
+                onChange={(e) => setGlobalCity(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700"
+              >
+                <option value="ALL">All Cities</option>
+                {CITY_OPTIONS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="flex items-center gap-1.5">

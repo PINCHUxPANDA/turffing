@@ -10,7 +10,8 @@ import {
   generateBookingCode,
   slugify,
 } from "./domain";
-import { seedDatabase } from "./seed";
+import { CITY_CENTER_COORDS } from "./city";
+import { seedDatabase, seedMultiCityExpansion } from "./seed";
 import type {
   Booking,
   ChecklistItem,
@@ -240,6 +241,11 @@ export function getDb(options?: { skipSeed?: boolean }): DatabaseSync {
     const countRow = db.prepare("SELECT COUNT(*) as cnt FROM users").get() as { cnt: number };
     if (countRow.cnt === 0) {
       seedDatabase(db);
+    } else {
+      const mumbaiVenue = db.prepare("SELECT id FROM venues WHERE id = 'ven_mumbai_bandra'").get();
+      if (!mumbaiVenue) {
+        seedMultiCityExpansion(db);
+      }
     }
   }
 
@@ -423,6 +429,7 @@ export function updateUserProfile(
 export function listPlayers(filters?: {
   sport?: string;
   skillLevel?: string;
+  city?: string;
   neighborhood?: string;
   q?: string;
 }): PublicUser[] {
@@ -430,6 +437,10 @@ export function listPlayers(filters?: {
   const conditions: string[] = ["role IN ('PLAYER', 'VENUE_OWNER')"];
   const params: (string | number)[] = [];
 
+  if (filters?.city && filters.city !== "ALL") {
+    conditions.push("LOWER(city) = LOWER(?)");
+    params.push(filters.city);
+  }
   if (filters?.sport && filters.sport !== "ALL") {
     conditions.push("primary_sport = ?");
     params.push(filters.sport);
@@ -540,9 +551,10 @@ export function createVenue(
   const slug = existingSlug ? `${baseSlug}-${id.slice(-4)}` : baseSlug;
   const now = new Date().toISOString();
 
-  // Deterministic pseudo-coordinates around city center for interactive map placement
-  const lat = 12.93 + Math.random() * 0.08;
-  const lng = 77.58 + Math.random() * 0.1;
+  // Deterministic pseudo-coordinates around selected city center for interactive map placement
+  const center = CITY_CENTER_COORDS[input.city] ?? CITY_CENTER_COORDS.Bengaluru;
+  const lat = center.lat + (Math.random() - 0.5) * 0.06;
+  const lng = center.lng + (Math.random() - 0.5) * 0.06;
 
   db.prepare(
     `INSERT INTO venues (
@@ -972,6 +984,7 @@ export function listMatches(filters?: {
   sport?: string;
   skillLevel?: string;
   venueKind?: string;
+  city?: string;
   date?: string;
   q?: string;
   userId?: string;
@@ -981,6 +994,10 @@ export function listMatches(filters?: {
   const conditions: string[] = ["m.status != 'CANCELLED'"];
   const params: (string | number)[] = [];
 
+  if (filters?.city && filters.city !== "ALL") {
+    conditions.push("LOWER(v.city) = LOWER(?)");
+    params.push(filters.city);
+  }
   if (filters?.sport && filters.sport !== "ALL") {
     conditions.push("m.sport = ?");
     params.push(filters.sport);
@@ -1432,8 +1449,14 @@ export function cancelMatch(matchId: string, actorUserId: string): void {
 // SQUADS & INVITES
 // ============================================================================
 
-export function listSquads(currentUserId?: string): Squad[] {
+export function listSquads(currentUserId?: string, city?: string): Squad[] {
   const db = getDb();
+  const hasCity = Boolean(city && city !== "ALL");
+  const whereClause = hasCity ? "WHERE LOWER(s.city) = LOWER(?)" : "";
+  const queryParams: string[] = [];
+  if (currentUserId) queryParams.push(currentUserId);
+  if (hasCity && city) queryParams.push(city);
+
   const rows = db
     .prepare(
       `SELECT s.*, u.name as captain_name,
@@ -1445,9 +1468,10 @@ export function listSquads(currentUserId?: string): Squad[] {
               }
        FROM squads s
        JOIN users u ON u.id = s.captain_id
+       ${whereClause}
        ORDER BY member_count DESC, s.wins DESC`
     )
-    .all(...(currentUserId ? [currentUserId] : [])) as Record<string, unknown>[];
+    .all(...queryParams) as Record<string, unknown>[];
 
   return rows.map((r) => ({
     id: String(r.id),

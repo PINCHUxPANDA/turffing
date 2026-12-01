@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
+import { getSelectedCity } from "@/lib/city";
 import { listMatches } from "@/lib/db";
 import { MatchCard } from "@/components/MatchCard";
 
@@ -9,14 +10,19 @@ export const dynamic = "force-dynamic";
 
 export default async function MatchesPage() {
   const user = await getCurrentUser();
-  const matches = listMatches({ userId: user?.id });
+  const city = await getSelectedCity();
+  const matches = listMatches({ city, userId: user?.id });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Pickup Lobbies</span>
-          <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-900">Open Matches & Pickup Games</h1>
+          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+            Pickup Lobbies · {city === "ALL" ? "All Cities" : city}
+          </span>
+          <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-900">
+            Open Matches & Pickup Games {city === "ALL" ? "" : `in ${city}`}
+          </h1>
           <p className="mt-1 text-sm text-slate-600">
             Join an open lobby, auto-balance onto Team A or B, and coordinate gear with local players.
           </p>

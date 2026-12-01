@@ -761,4 +761,465 @@ export function seedDatabase(db: DatabaseSync): void {
     "Hey Riya! We need one more agile player for tonight's 6v6 at Arena 77.",
     now
   );
+
+  seedMultiCityExpansion(db);
+}
+
+export function seedMultiCityExpansion(db: DatabaseSync): void {
+  const now = new Date().toISOString();
+  const today = getTodayIsoDate();
+  const tomorrow = addDaysIsoDate(today, 1);
+  const dayAfter = addDaysIsoDate(today, 2);
+  const demoPassHash = hashDemoPassword("turffing123");
+
+  const extraUsers = [
+    {
+      id: "usr_rohan_mum",
+      name: "Rohan Desai",
+      email: "rohan.mum@turffing.app",
+      role: "PLAYER",
+      city: "Mumbai",
+      neighborhood: "Bandra West",
+      bio: "5v5 winger & weekend box cricket host across Bandra and Lower Parel.",
+      primary_sport: "Football",
+      preferred_position: "FWD",
+      skill_level: "COMPETITIVE",
+      reliability_score: 97,
+      matches_played: 38,
+      avatar_color: "#0284c7",
+    },
+    {
+      id: "usr_zoya_del",
+      name: "Zoya Khan",
+      email: "zoya.del@turffing.app",
+      role: "PLAYER",
+      city: "Delhi NCR",
+      neighborhood: "Hauz Khas",
+      bio: "Pickleball & badminton doubles organizer in South Delhi.",
+      primary_sport: "Pickleball",
+      preferred_position: "Doubles",
+      skill_level: "INTERMEDIATE",
+      reliability_score: 99,
+      matches_played: 29,
+      avatar_color: "#e11d48",
+    },
+    {
+      id: "usr_arjun_hyd",
+      name: "Arjun Reddy",
+      email: "arjun.hyd@turffing.app",
+      role: "PLAYER",
+      city: "Hyderabad",
+      neighborhood: "Jubilee Hills",
+      bio: "Box cricket captain & evening 7v7 midfielder in Gachibowli.",
+      primary_sport: "Cricket",
+      preferred_position: "All-Rounder",
+      skill_level: "COMPETITIVE",
+      reliability_score: 96,
+      matches_played: 34,
+      avatar_color: "#d97706",
+    },
+    {
+      id: "usr_meera_pun",
+      name: "Meera Kulkarni",
+      email: "meera.pun@turffing.app",
+      role: "PLAYER",
+      city: "Pune",
+      neighborhood: "Koregaon Park",
+      bio: "Morning basketball & tennis regular at Deccan and KP courts.",
+      primary_sport: "Basketball",
+      preferred_position: "Guard",
+      skill_level: "INTERMEDIATE",
+      reliability_score: 98,
+      matches_played: 22,
+      avatar_color: "#7c3aed",
+    },
+  ];
+
+  const insertUser = db.prepare(
+    `INSERT OR IGNORE INTO users (
+      id, name, email, password_hash, role, city, neighborhood, bio,
+      primary_sport, preferred_position, skill_level, reliability_score, matches_played, avatar_color, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  for (const u of extraUsers) {
+    insertUser.run(
+      u.id,
+      u.name,
+      u.email,
+      demoPassHash,
+      u.role,
+      u.city,
+      u.neighborhood,
+      u.bio,
+      u.primary_sport,
+      u.preferred_position,
+      u.skill_level,
+      u.reliability_score,
+      u.matches_played,
+      u.avatar_color,
+      now
+    );
+  }
+
+  const extraVenues = [
+    {
+      id: "ven_mumbai_bandra",
+      slug: "bandra-bay-turf-mumbai",
+      name: "Bandra Bay Rooftop Turf",
+      kind: "TURF",
+      sport_types: ["Football", "Cricket"],
+      city: "Mumbai",
+      neighborhood: "Bandra West",
+      address: "Carter Road Promenade, Bandra West, Mumbai",
+      latitude: 19.0607,
+      longitude: 72.8265,
+      surface: "FIFA Pro 50mm Sea-Breeze AstroTurf",
+      dimensions: "40m × 22m (6v6)",
+      capacity: 16,
+      hourly_rate: 2000,
+      peak_hourly_rate: 2800,
+      peak_hours: [18, 19, 20, 21, 22],
+      open_hour: 6,
+      close_hour: 23,
+      amenities: ["Floodlights", "Sea Breeze Deck", "Changing Rooms", "Bibs & Balls", "Valet Parking"],
+      description: "Iconic Carter Road floodlit turf overlooking the sea with cushioned shockpad and evening 6v6 leagues.",
+      rating: 4.9,
+      review_count: 1,
+      owner_id: "usr_kabir",
+    },
+    {
+      id: "ven_mumbai_shivaji",
+      slug: "shivaji-park-maidan-mumbai",
+      name: "Shivaji Park Public Maidan",
+      kind: "PUBLIC_GROUND",
+      sport_types: ["Cricket", "Football"],
+      city: "Mumbai",
+      neighborhood: "Dadar West",
+      address: "Veer Savarkar Marg, Shivaji Park, Dadar",
+      latitude: 19.0273,
+      longitude: 72.8386,
+      surface: "Natural Open Ground & Clay",
+      dimensions: "Full Open Maidan",
+      capacity: 30,
+      hourly_rate: 0,
+      peak_hourly_rate: 0,
+      peak_hours: [],
+      open_hour: 6,
+      close_hour: 19,
+      amenities: ["Free Public Access", "Morning Shade", "Water Fountain", "Seating"],
+      description: "Historic Mumbai community ground for sunrise tennis-ball cricket nets and open pickup football.",
+      rating: 4.7,
+      review_count: 1,
+      owner_id: "usr_rohan_mum",
+    },
+    {
+      id: "ven_delhi_gurugram",
+      slug: "cyberhub-arena-delhi-ncr",
+      name: "DLF Phase 3 Floodlight Arena",
+      kind: "TURF",
+      sport_types: ["Football", "Cricket", "Pickleball"],
+      city: "Delhi NCR",
+      neighborhood: "Gurugram",
+      address: "Moulsari Avenue, DLF Phase 3, Gurugram",
+      latitude: 28.495,
+      longitude: 77.095,
+      surface: "FIFA 2-Star 55mm Turf + Acrylic Courts",
+      dimensions: "48m × 28m (7v7)",
+      capacity: 20,
+      hourly_rate: 1900,
+      peak_hourly_rate: 2600,
+      peak_hours: [18, 19, 20, 21],
+      open_hour: 6,
+      close_hour: 23,
+      amenities: ["Floodlights", "Cafe", "Parking", "Locker Rooms", "Equipment Rental"],
+      description: "Premier NCR corporate & evening pickup turf complex with dual 7v7 pitches and pickleball lanes.",
+      rating: 4.8,
+      review_count: 1,
+      owner_id: "usr_kabir",
+    },
+    {
+      id: "ven_delhi_nehrupark",
+      slug: "nehru-park-commons-delhi",
+      name: "Nehru Park Community Pitch",
+      kind: "PUBLIC_GROUND",
+      sport_types: ["Football", "Basketball", "Volleyball"],
+      city: "Delhi NCR",
+      neighborhood: "Chanakyapuri",
+      address: "Niti Marg, Chanakyapuri, New Delhi",
+      latitude: 28.591,
+      longitude: 77.193,
+      surface: "Lush Park Grass & Outdoor Court",
+      dimensions: "Open Park Field",
+      capacity: 26,
+      hourly_rate: 0,
+      peak_hourly_rate: 0,
+      peak_hours: [],
+      open_hour: 6,
+      close_hour: 20,
+      amenities: ["Free Public Access", "Running Track", "Drinking Water", "Park Parking"],
+      description: "Central Delhi's favorite sunrise pickup spot for friendly 7v7 football and outdoor basketball.",
+      rating: 4.6,
+      review_count: 1,
+      owner_id: "usr_zoya_del",
+    },
+    {
+      id: "ven_hyd_gachibowli",
+      slug: "hitex-turf-zone-hyderabad",
+      name: "Gachibowli Turf & Box Zone",
+      kind: "TURF",
+      sport_types: ["Cricket", "Football", "Badminton"],
+      city: "Hyderabad",
+      neighborhood: "Gachibowli",
+      address: "Financial District Road, Gachibowli, Hyderabad",
+      latitude: 17.4401,
+      longitude: 78.3489,
+      surface: "High-Density Hybrid Turf + BWF Mats",
+      dimensions: "45m × 26m",
+      capacity: 18,
+      hourly_rate: 1500,
+      peak_hourly_rate: 2100,
+      peak_hours: [18, 19, 20, 21],
+      open_hour: 6,
+      close_hour: 23,
+      amenities: ["Floodlights", "Digital Scoreboard", "Free Parking", "Showers"],
+      description: "Late-evening tech-corridor turf arena hosting box cricket rivalries and 6v6 football.",
+      rating: 4.8,
+      review_count: 1,
+      owner_id: "usr_kabir",
+    },
+    {
+      id: "ven_pune_kp",
+      slug: "kp-courtyard-turf-pune",
+      name: "KP Riverfront Turf & Hoops",
+      kind: "TURF",
+      sport_types: ["Football", "Basketball", "Pickleball"],
+      city: "Pune",
+      neighborhood: "Koregaon Park",
+      address: "Lane 7, Koregaon Park, Pune",
+      latitude: 18.5362,
+      longitude: 73.8939,
+      surface: "50mm Cork Turf + FIBA Acrylic Court",
+      dimensions: "40m × 22m",
+      capacity: 16,
+      hourly_rate: 1400,
+      peak_hourly_rate: 1900,
+      peak_hours: [18, 19, 20, 21],
+      open_hour: 6,
+      close_hour: 23,
+      amenities: ["Floodlights", "Cafe", "Drinking Water", "Parking"],
+      description: "Tree-lined Koregaon Park turf & full-court hoops hub for evening pickup squads.",
+      rating: 4.9,
+      review_count: 1,
+      owner_id: "usr_kabir",
+    },
+  ];
+
+  const insertVenue = db.prepare(
+    `INSERT OR IGNORE INTO venues (
+      id, slug, name, kind, sport_types, city, neighborhood, address, latitude, longitude,
+      surface, dimensions, capacity, hourly_rate, peak_hourly_rate, peak_hours,
+      open_hour, close_hour, amenities, description, rating, review_count, owner_id, verified, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`
+  );
+  for (const v of extraVenues) {
+    insertVenue.run(
+      v.id,
+      v.slug,
+      v.name,
+      v.kind,
+      JSON.stringify(v.sport_types),
+      v.city,
+      v.neighborhood,
+      v.address,
+      v.latitude,
+      v.longitude,
+      v.surface,
+      v.dimensions,
+      v.capacity,
+      v.hourly_rate,
+      v.peak_hourly_rate,
+      JSON.stringify(v.peak_hours),
+      v.open_hour,
+      v.close_hour,
+      JSON.stringify(v.amenities),
+      v.description,
+      v.rating,
+      v.review_count,
+      v.owner_id,
+      now
+    );
+  }
+
+  const extraMatches = [
+    {
+      id: "mat_mum_bandra_6v6",
+      title: "Bandra Carter Rd Twilight 6v6",
+      sport: "Football",
+      format: "6v6",
+      venue_id: "ven_mumbai_bandra",
+      host_id: "usr_rohan_mum",
+      date: today,
+      start_hour: 20,
+      duration_hours: 1,
+      max_players: 12,
+      cost_per_player: 235,
+      skill_level: "COMPETITIVE",
+      description: "Fast sea-breeze 6v6 on Bandra Bay turf. Bring turf trainers and dark/light tops.",
+    },
+    {
+      id: "mat_del_pickleball",
+      title: "Gurugram Evening Pickleball Mixer",
+      sport: "Pickleball",
+      format: "Doubles",
+      venue_id: "ven_delhi_gurugram",
+      host_id: "usr_zoya_del",
+      date: tomorrow,
+      start_hour: 19,
+      duration_hours: 1,
+      max_players: 8,
+      cost_per_player: 250,
+      skill_level: "INTERMEDIATE",
+      description: "Rotating doubles across two floodlit courts. Paddles available at the desk.",
+    },
+    {
+      id: "mat_hyd_box_cricket",
+      title: "Gachibowli Friday Night Box Cricket",
+      sport: "Cricket",
+      format: "7v7 Box Cricket",
+      venue_id: "ven_hyd_gachibowli",
+      host_id: "usr_arjun_hyd",
+      date: tomorrow,
+      start_hour: 20,
+      duration_hours: 2,
+      max_players: 14,
+      cost_per_player: 300,
+      skill_level: "COMPETITIVE",
+      description: "Under-lights 8-over knockout format. Heavy tennis balls & bats ready.",
+    },
+    {
+      id: "mat_pun_kp_hoops",
+      title: "KP Sunset 5v5 Basketball Run",
+      sport: "Basketball",
+      format: "5v5 Full Court",
+      venue_id: "ven_pune_kp",
+      host_id: "usr_meera_pun",
+      date: dayAfter,
+      start_hour: 18,
+      duration_hours: 1,
+      max_players: 10,
+      cost_per_player: 190,
+      skill_level: "INTERMEDIATE",
+      description: "Competitive full-court run in Koregaon Park. Winners stay on!",
+    },
+  ];
+
+  const insertMatch = db.prepare(
+    `INSERT OR IGNORE INTO matches (
+      id, title, sport, format, venue_id, booking_id, host_id, date, start_hour, duration_hours,
+      max_players, cost_per_player, skill_level, visibility, status, description, checklist, created_at
+    ) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, 'PUBLIC', 'OPEN', ?, '[]', ?)`
+  );
+  const insertPart = db.prepare(
+    "INSERT OR IGNORE INTO match_participants (id, match_id, user_id, status, team, position, checked_in, joined_at) VALUES (?, ?, ?, 'CONFIRMED', 'A', 'FLEX', 1, ?)"
+  );
+
+  for (const m of extraMatches) {
+    insertMatch.run(
+      m.id,
+      m.title,
+      m.sport,
+      m.format,
+      m.venue_id,
+      m.host_id,
+      m.date,
+      m.start_hour,
+      m.duration_hours,
+      m.max_players,
+      m.cost_per_player,
+      m.skill_level,
+      m.description,
+      now
+    );
+    insertPart.run(`prt_${m.id}`, m.id, m.host_id, now);
+  }
+
+  const extraSquads = [
+    {
+      id: "sqd_mum_bandra",
+      name: "Bandra Ballers FC",
+      slug: "bandra-ballers-fc",
+      sport: "Football",
+      city: "Mumbai",
+      neighborhood: "Bandra West",
+      description: "Weekly Carter Road 6v6 & 7v7 turf regulars.",
+      captain_id: "usr_rohan_mum",
+      badge_color: "#0284c7",
+      wins: 9,
+      matches_count: 12,
+    },
+    {
+      id: "sqd_del_dink",
+      name: "NCR Dink & Smash",
+      slug: "ncr-dink-and-smash",
+      sport: "Pickleball",
+      city: "Delhi NCR",
+      neighborhood: "Hauz Khas",
+      description: "South Delhi & Gurugram pickleball & badminton community club.",
+      captain_id: "usr_zoya_del",
+      badge_color: "#e11d48",
+      wins: 16,
+      matches_count: 20,
+    },
+    {
+      id: "sqd_hyd_strikers",
+      name: "Cyberabad Box Strikers",
+      slug: "cyberabad-box-strikers",
+      sport: "Cricket",
+      city: "Hyderabad",
+      neighborhood: "Gachibowli",
+      description: "Evening floodlight box cricket squad in West Hyderabad.",
+      captain_id: "usr_arjun_hyd",
+      badge_color: "#d97706",
+      wins: 12,
+      matches_count: 16,
+    },
+    {
+      id: "sqd_pun_kp",
+      name: "KP Rim Runners",
+      slug: "kp-rim-runners",
+      sport: "Basketball",
+      city: "Pune",
+      neighborhood: "Koregaon Park",
+      description: "Full-court basketball pickup group playing twice a week in Pune.",
+      captain_id: "usr_meera_pun",
+      badge_color: "#7c3aed",
+      wins: 8,
+      matches_count: 11,
+    },
+  ];
+
+  const insertSquad = db.prepare(
+    `INSERT OR IGNORE INTO squads (id, name, slug, sport, city, neighborhood, description, captain_id, badge_color, wins, matches_count, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  const insertSqMember = db.prepare(
+    "INSERT OR IGNORE INTO squad_members (squad_id, user_id, role, joined_at) VALUES (?, ?, 'CAPTAIN', ?)"
+  );
+  for (const s of extraSquads) {
+    insertSquad.run(
+      s.id,
+      s.name,
+      s.slug,
+      s.sport,
+      s.city,
+      s.neighborhood,
+      s.description,
+      s.captain_id,
+      s.badge_color,
+      s.wins,
+      s.matches_count,
+      now
+    );
+    insertSqMember.run(s.id, s.captain_id, now);
+  }
 }

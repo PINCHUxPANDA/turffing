@@ -12,6 +12,8 @@ export const SPORT_OPTIONS = [
 
 export const SKILL_OPTIONS = ["CASUAL", "INTERMEDIATE", "COMPETITIVE", "PRO"] as const;
 
+export const CITY_OPTIONS = ["Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Pune"] as const;
+
 export const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(60),
   email: z.string().trim().email("Valid email is required").toLowerCase(),

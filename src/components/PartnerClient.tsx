@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Building2, Calendar, DollarSign, Lock, PlusCircle, Sparkles, Unlock } from "lucide-react";
 import { formatCurrency, formatHourRange, getTodayIsoDate } from "@/lib/domain";
-import { SPORT_OPTIONS } from "@/lib/validators";
+import { CITY_OPTIONS, SPORT_OPTIONS } from "@/lib/validators";
 import type { Booking, SlotStatusItem, SportType, Venue } from "@/lib/types";
 import { useAuth } from "./AuthProvider";
 
@@ -27,6 +27,7 @@ export function PartnerClient({
   const [vName, setVName] = useState("");
   const [vKind, setVKind] = useState<"TURF" | "PUBLIC_GROUND">("TURF");
   const [vSports, setVSports] = useState<SportType[]>(["Football"]);
+  const [vCity, setVCity] = useState(user?.city || "Bengaluru");
   const [vNeighborhood, setVNeighborhood] = useState("Bellandur");
   const [vAddress, setVAddress] = useState("");
   const [vSurface, setVSurface] = useState("FIFA 50mm AstroTurf");
@@ -100,7 +101,7 @@ export function PartnerClient({
         name: vName,
         kind: vKind,
         sportTypes: vSports,
-        city: user?.city || "Bengaluru",
+        city: vCity,
         neighborhood: vNeighborhood,
         address: vAddress,
         surface: vSurface,
@@ -328,6 +329,20 @@ export function PartnerClient({
                 >
                   <option value="TURF">Commercial Turf</option>
                   <option value="PUBLIC_GROUND">Public Ground</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600">City</label>
+                <select
+                  value={vCity}
+                  onChange={(e) => setVCity(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                >
+                  {CITY_OPTIONS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>

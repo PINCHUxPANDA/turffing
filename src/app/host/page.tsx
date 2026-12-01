@@ -1,4 +1,5 @@
 import React from "react";
+import { getSelectedCity } from "@/lib/city";
 import { listVenues } from "@/lib/db";
 import { HostMatchWizard } from "@/components/HostMatchWizard";
 
@@ -16,6 +17,7 @@ export default async function HostPage({
   }>;
 }) {
   const sp = await searchParams;
+  const selectedCity = await getSelectedCity();
   const venues = listVenues();
 
   return (
@@ -32,6 +34,7 @@ export default async function HostPage({
 
       <HostMatchWizard
         venues={venues}
+        initialCity={selectedCity}
         presetVenueId={sp.venueId}
         presetBookingId={sp.bookingId}
         presetDate={sp.date}

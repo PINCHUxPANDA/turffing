@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck2, Compass, MapPin, ShieldCheck, Sparkles, Trophy, Users } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
+import { getSelectedCity } from "@/lib/city";
 import { listMatches, listPlayers, listVenues } from "@/lib/db";
 import { MatchCard } from "@/components/MatchCard";
 import { VenueCard } from "@/components/VenueCard";
@@ -10,9 +11,11 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const user = await getCurrentUser();
-  const matches = listMatches({ onlyOpen: true, userId: user?.id }).slice(0, 3);
-  const venues = listVenues().slice(0, 3);
-  const players = listPlayers();
+  const city = await getSelectedCity();
+  const matches = listMatches({ onlyOpen: true, city, userId: user?.id }).slice(0, 3);
+  const venues = listVenues({ city }).slice(0, 3);
+  const players = listPlayers({ city });
+  const cityLabel = city === "ALL" ? "All Cities" : city;
 
   return (
     <div>
@@ -126,9 +129,11 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Join Today</span>
+            <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+              Join Today · {cityLabel}
+            </span>
             <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-              Open Pickup Matches Near You
+              Open Pickup Matches {city === "ALL" ? "Near You" : `in ${city}`}
             </h2>
           </div>
           <Link href="/matches" className="inline-flex items-center gap-1 text-sm font-bold text-emerald-700 hover:underline">

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CITY_OPTIONS } from "@/lib/validators";
 import type { PublicUser } from "@/lib/types";
 
 interface ToastMessage {
@@ -11,6 +13,9 @@ interface ToastMessage {
 
 interface AuthContextValue {
   user: PublicUser | null;
+  city: string;
+  setCity: (nextCity: string) => void;
+  supportedCities: readonly string[];
   loading: boolean;
   refreshUser: () => Promise<void>;
   setUser: (u: PublicUser | null) => void;
@@ -22,12 +27,16 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({
   initialUser,
+  initialCity = "ALL",
   children,
 }: {
   initialUser: PublicUser | null;
+  initialCity?: string;
   children: React.ReactNode;
 }) {
+  const router = useRouter();
   const [user, setUser] = useState<PublicUser | null>(initialUser);
+  const [city, setCityState] = useState<string>(initialCity);
   const [loading, setLoading] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
@@ -38,6 +47,16 @@ export function AuthProvider({
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3800);
   }, []);
+
+  const setCity = useCallback(
+    (nextCity: string) => {
+      setCityState(nextCity);
+      document.cookie = `turffing_city=${encodeURIComponent(nextCity)}; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax`;
+      notify(nextCity === "ALL" ? "Showing all cities" : `Switched city to ${nextCity}`, "info");
+      router.refresh();
+    },
+    [notify, router]
+  );
 
   const refreshUser = useCallback(async () => {
     setLoading(true);
@@ -63,7 +82,19 @@ export function AuthProvider({
   }, [notify]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, refreshUser, setUser, logout, notify }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        city,
+        setCity,
+        supportedCities: CITY_OPTIONS,
+        loading,
+        refreshUser,
+        setUser,
+        logout,
+        notify,
+      }}
+    >
       {children}
       <div className="pointer-events-none fixed right-4 bottom-4 z-50 flex max-w-sm flex-col gap-2">
         {toasts.map((t) => (

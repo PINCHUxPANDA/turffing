@@ -1,5 +1,6 @@
 import React from "react";
 import { getCurrentUser } from "@/lib/auth";
+import { getSelectedCity } from "@/lib/city";
 import { listMatches, listPlayers, listSquads } from "@/lib/db";
 import { PlayersClient } from "@/components/PlayersClient";
 
@@ -12,6 +13,7 @@ export default async function PlayersPage({
 }) {
   const sp = await searchParams;
   const user = await getCurrentUser();
+  const selectedCity = await getSelectedCity();
   const players = listPlayers();
   const squads = listSquads(user?.id);
   const openMatches = listMatches({ onlyOpen: true, userId: user?.id });
@@ -24,7 +26,7 @@ export default async function PlayersPage({
           Find Local Teammates & Join Squads
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Filter athletes by position, skill rating, and neighborhood — invite them straight into your match lobby.
+          Filter athletes by city, position, skill rating, and neighborhood — invite them straight into your match lobby.
         </p>
       </div>
 
@@ -32,6 +34,7 @@ export default async function PlayersPage({
         initialPlayers={players}
         initialSquads={squads}
         openMatches={openMatches}
+        initialCity={selectedCity}
         initialTab={sp.tab === "squads" ? "squads" : "players"}
       />
     </div>

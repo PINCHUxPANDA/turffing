@@ -1,13 +1,15 @@
 import React from "react";
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
+import { getSelectedCity } from "@/lib/city";
 import { listVenues } from "@/lib/db";
 import { VenueCard } from "@/components/VenueCard";
 
 export const dynamic = "force-dynamic";
 
 export default async function VenuesPage() {
-  const venues = listVenues();
+  const city = await getSelectedCity();
+  const venues = listVenues({ city });
   const turfs = venues.filter((v) => v.kind === "TURF");
   const publicGrounds = venues.filter((v) => v.kind === "PUBLIC_GROUND");
 
@@ -15,9 +17,11 @@ export default async function VenuesPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Venue Directory</span>
+          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+            Venue Directory · {city === "ALL" ? "All Cities" : city}
+          </span>
           <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-900">
-            Verified Turfs & Public Grounds
+            Verified Turfs & Public Grounds {city === "ALL" ? "" : `in ${city}`}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Book floodlit commercial turfs by the hour or coordinate free community games at public parks.

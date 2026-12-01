@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Calendar, Check, Mail, QrCode, Save, Trophy, X } from "lucide-react";
 import { formatCurrency, formatHourRange } from "@/lib/domain";
-import { SKILL_OPTIONS, SPORT_OPTIONS } from "@/lib/validators";
+import { CITY_OPTIONS, SKILL_OPTIONS, SPORT_OPTIONS } from "@/lib/validators";
 import type { Booking, MatchInvite, MatchSummary, PublicUser, SkillLevel, SportType } from "@/lib/types";
 import { useAuth } from "./AuthProvider";
 import { MatchCard } from "./MatchCard";
@@ -24,6 +24,7 @@ export function DashboardClient({
   const [bookings, setBookings] = useState<Booking[]>(initialBookings);
   const [invites, setInvites] = useState<MatchInvite[]>(initialInvites);
   const [name, setName] = useState(initialUser.name);
+  const [city, setCity] = useState(initialUser.city);
   const [neighborhood, setNeighborhood] = useState(initialUser.neighborhood);
   const [primarySport, setPrimarySport] = useState<SportType>(initialUser.primarySport);
   const [preferredPosition, setPreferredPosition] = useState(initialUser.preferredPosition);
@@ -62,7 +63,7 @@ export function DashboardClient({
       const res = await fetch("/api/auth/me", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, neighborhood, primarySport, preferredPosition, skillLevel, bio }),
+        body: JSON.stringify({ name, city, neighborhood, primarySport, preferredPosition, skillLevel, bio }),
       });
       const data = await res.json();
       if (res.ok && data.user) {
@@ -249,13 +250,29 @@ export function DashboardClient({
               className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
             />
           </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600">Neighborhood</label>
-            <input
-              value={neighborhood}
-              onChange={(e) => setNeighborhood(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-600">City</label>
+              <select
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm"
+              >
+                {CITY_OPTIONS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600">Neighborhood</label>
+              <input
+                value={neighborhood}
+                onChange={(e) => setNeighborhood(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>

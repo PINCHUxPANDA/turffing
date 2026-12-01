@@ -4,12 +4,13 @@ import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Calendar, CheckCircle2, MapPin, Sparkles, Users } from "lucide-react";
 import { calculateBookingPrice, calculateCostPerPlayer, formatCurrency, formatHour, getTodayIsoDate } from "@/lib/domain";
-import { SKILL_OPTIONS, SPORT_OPTIONS } from "@/lib/validators";
+import { CITY_OPTIONS, SKILL_OPTIONS, SPORT_OPTIONS } from "@/lib/validators";
 import type { SkillLevel, SportType, Venue } from "@/lib/types";
 import { useAuth } from "./AuthProvider";
 
 export function HostMatchWizard({
   venues,
+  initialCity = "ALL",
   presetVenueId,
   presetBookingId,
   presetDate,
@@ -17,6 +18,7 @@ export function HostMatchWizard({
   presetDuration,
 }: {
   venues: Venue[];
+  initialCity?: string;
   presetVenueId?: string;
   presetBookingId?: string;
   presetDate?: string;
@@ -24,9 +26,16 @@ export function HostMatchWizard({
   presetDuration?: number;
 }) {
   const router = useRouter();
-  const { user, notify } = useAuth();
+  const { user, city: globalCity, setCity: setGlobalCity, notify } = useAuth();
+  const activeCity = presetVenueId ? "ALL" : globalCity || initialCity;
 
-  const initialVenue = venues.find((v) => v.id === presetVenueId) ?? venues[0];
+  const visibleVenues = useMemo(
+    () => (activeCity === "ALL" ? venues : venues.filter((v) => v.city === activeCity)),
+    [venues, activeCity]
+  );
+
+  const initialVenue =
+    venues.find((v) => v.id === presetVenueId) ?? visibleVenues[0] ?? venues[0];
 
   const [venueId, setVenueId] = useState(initialVenue?.id ?? "");
   const [sport, setSport] = useState<SportType>(initialVenue?.sportTypes[0] ?? "Football");
@@ -111,12 +120,31 @@ export function HostMatchWizard({
       <div className="space-y-6 lg:col-span-2">
         {/* Step 1: Venue */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-            <MapPin className="h-5 w-5 text-emerald-700" />
-            1. Choose Turf or Public Ground
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
+              <MapPin className="h-5 w-5 text-emerald-700" />
+              1. Choose Turf or Public Ground
+            </h2>
+            <select
+              value={activeCity}
+              onChange={(e) => {
+                const next = e.target.value;
+                setGlobalCity(next);
+                const first = next === "ALL" ? venues[0] : venues.find((v) => v.city === next);
+                if (first) setVenueId(first.id);
+              }}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700"
+            >
+              <option value="ALL">All Cities</option>
+              {CITY_OPTIONS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {venues.map((v) => {
+            {visibleVenues.map((v) => {
               const active = v.id === venueId;
               return (
                 <button

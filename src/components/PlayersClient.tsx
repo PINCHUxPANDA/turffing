@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Award, CheckCircle2, MapPin, Plus, Search, Send, ShieldCheck, Users } from "lucide-react";
-import { SKILL_OPTIONS, SPORT_OPTIONS } from "@/lib/validators";
+import { CITY_OPTIONS, SKILL_OPTIONS, SPORT_OPTIONS } from "@/lib/validators";
 import type { MatchSummary, PublicUser, SportType, Squad } from "@/lib/types";
 import { useAuth } from "./AuthProvider";
 
@@ -11,15 +11,18 @@ export function PlayersClient({
   initialPlayers,
   initialSquads,
   openMatches,
+  initialCity = "ALL",
   initialTab = "players",
 }: {
   initialPlayers: PublicUser[];
   initialSquads: Squad[];
   openMatches: MatchSummary[];
+  initialCity?: string;
   initialTab?: "players" | "squads";
 }) {
   const router = useRouter();
-  const { user, notify } = useAuth();
+  const { user, city: globalCity, setCity: setGlobalCity, notify } = useAuth();
+  const activeCity = globalCity || initialCity;
   const [tab, setTab] = useState<"players" | "squads">(initialTab);
   const [sport, setSport] = useState("ALL");
   const [skill, setSkill] = useState("ALL");
@@ -35,21 +38,28 @@ export function PlayersClient({
   const [showCreateSquad, setShowCreateSquad] = useState(false);
   const [sqName, setSqName] = useState("");
   const [sqSport, setSqSport] = useState<SportType>("Football");
+  const [sqCity, setSqCity] = useState<string>(activeCity !== "ALL" ? activeCity : "Bengaluru");
   const [sqNeighborhood, setSqNeighborhood] = useState("Indiranagar");
   const [sqDesc, setSqDesc] = useState("");
 
   const filteredPlayers = useMemo(() => {
     return initialPlayers.filter((p) => {
+      if (activeCity !== "ALL" && p.city !== activeCity) return false;
       if (sport !== "ALL" && p.primarySport !== sport) return false;
       if (skill !== "ALL" && p.skillLevel !== skill) return false;
       if (query.trim()) {
         const q = query.toLowerCase();
-        const hay = `${p.name} ${p.neighborhood} ${p.preferredPosition} ${p.primarySport}`.toLowerCase();
+        const hay = `${p.name} ${p.city} ${p.neighborhood} ${p.preferredPosition} ${p.primarySport}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [initialPlayers, sport, skill, query]);
+  }, [initialPlayers, activeCity, sport, skill, query]);
+
+  const filteredSquads = useMemo(() => {
+    if (activeCity === "ALL") return squads;
+    return squads.filter((s) => s.city === activeCity);
+  }, [squads, activeCity]);
 
   async function sendInvite(e: React.FormEvent) {
     e.preventDefault();
@@ -111,7 +121,7 @@ export function PlayersClient({
       body: JSON.stringify({
         name: sqName,
         sport: sqSport,
-        city: user.city,
+        city: sqCity,
         neighborhood: sqNeighborhood,
         description: sqDesc,
         badgeColor: "#059669",
@@ -147,56 +157,71 @@ export function PlayersClient({
               tab === "squads" ? "bg-white text-emerald-800 shadow-xs" : "text-slate-600"
             }`}
           >
-            Local Squads ({squads.length})
+            Local Squads ({filteredSquads.length})
           </button>
         </div>
 
-        {tab === "players" ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search position or area..."
-                className="rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm"
-              />
-            </div>
-            <select
-              value={sport}
-              onChange={(e) => setSport(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold"
-            >
-              <option value="ALL">All Sports</option>
-              {SPORT_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-            <select
-              value={skill}
-              onChange={(e) => setSkill(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold"
-            >
-              <option value="ALL">All Skill Tiers</option>
-              {SKILL_OPTIONS.map((sk) => (
-                <option key={sk} value={sk}>
-                  {sk}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : (
-          <button
-            onClick={() => setShowCreateSquad(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800"
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={activeCity}
+            onChange={(e) => setGlobalCity(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold"
           >
-            <Plus className="h-4 w-4 text-lime-300" />
-            Create Squad
-          </button>
-        )}
+            <option value="ALL">All Cities</option>
+            {CITY_OPTIONS.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+
+          {tab === "players" ? (
+            <>
+              <div className="relative">
+                <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search position or area..."
+                  className="rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm"
+                />
+              </div>
+              <select
+                value={sport}
+                onChange={(e) => setSport(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold"
+              >
+                <option value="ALL">All Sports</option>
+                {SPORT_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={skill}
+                onChange={(e) => setSkill(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold"
+              >
+                <option value="ALL">All Skill Tiers</option>
+                {SKILL_OPTIONS.map((sk) => (
+                  <option key={sk} value={sk}>
+                    {sk}
+                  </option>
+                ))}
+              </select>
+            </>
+          ) : (
+            <button
+              onClick={() => setShowCreateSquad(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800"
+            >
+              <Plus className="h-4 w-4 text-lime-300" />
+              Create Squad
+            </button>
+          )}
+        </div>
       </div>
 
       {tab === "players" ? (
@@ -266,7 +291,7 @@ export function PlayersClient({
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {squads.map((s) => (
+          {filteredSquads.map((s) => (
             <div
               key={s.id}
               className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
@@ -283,7 +308,7 @@ export function PlayersClient({
                     <div>
                       <h3 className="font-extrabold text-slate-900">{s.name}</h3>
                       <p className="text-xs text-slate-500">
-                        {s.sport} · {s.neighborhood}
+                        {s.sport} · {s.neighborhood}, {s.city}
                       </p>
                     </div>
                   </div>
@@ -392,17 +417,31 @@ export function PlayersClient({
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <div>
                 <label className="block text-xs font-bold text-slate-600">Sport</label>
                 <select
                   value={sqSport}
                   onChange={(e) => setSqSport(e.target.value as SportType)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm"
                 >
                   {SPORT_OPTIONS.map((s) => (
                     <option key={s} value={s}>
                       {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600">City</label>
+                <select
+                  value={sqCity}
+                  onChange={(e) => setSqCity(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm"
+                >
+                  {CITY_OPTIONS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
                     </option>
                   ))}
                 </select>
@@ -413,7 +452,7 @@ export function PlayersClient({
                   required
                   value={sqNeighborhood}
                   onChange={(e) => setSqNeighborhood(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm"
                 />
               </div>
             </div>

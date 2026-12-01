@@ -3,9 +3,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { createSquad, listSquads } from "@/lib/db";
 import { createSquadSchema } from "@/lib/validators";
 
-export async function GET() {
+export async function GET(req: Request) {
   const user = await getCurrentUser();
-  const squads = listSquads(user?.id);
+  const { searchParams } = new URL(req.url);
+  const squads = listSquads(user?.id, searchParams.get("city") ?? undefined);
   return NextResponse.json({ squads });
 }
 

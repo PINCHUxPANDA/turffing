@@ -6,6 +6,7 @@ export async function GET(req: Request) {
   const players = listPlayers({
     sport: searchParams.get("sport") ?? undefined,
     skillLevel: searchParams.get("skillLevel") ?? undefined,
+    city: searchParams.get("city") ?? undefined,
     neighborhood: searchParams.get("neighborhood") ?? undefined,
     q: searchParams.get("q") ?? undefined,
   });

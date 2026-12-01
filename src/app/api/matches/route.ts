@@ -10,6 +10,7 @@ export async function GET(req: Request) {
     sport: searchParams.get("sport") ?? undefined,
     skillLevel: searchParams.get("skillLevel") ?? undefined,
     venueKind: searchParams.get("venueKind") ?? undefined,
+    city: searchParams.get("city") ?? undefined,
     date: searchParams.get("date") ?? undefined,
     q: searchParams.get("q") ?? undefined,
     onlyOpen: searchParams.get("onlyOpen") === "1",

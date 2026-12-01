@@ -10,7 +10,9 @@ import {
   getDb,
   getMatchDetail,
   joinOrLeaveOrCheckInMatch,
+  listMatches,
   listPlayers,
+  listSquads,
   listVenues,
   resetDbCacheForTests,
 } from "../src/lib/db";
@@ -123,5 +125,23 @@ describe("Turffing database transactions & auth", () => {
     expect(devRow?.status).toBe("CONFIRMED");
     expect(detail.match.confirmedCount).toBe(2);
     expect(detail.match.waitlistCount).toBe(0);
+  });
+
+  it("filters venues, matches, players, and squads cleanly by selected city", () => {
+    const mumbaiVenues = listVenues({ city: "Mumbai" });
+    expect(mumbaiVenues.length).toBeGreaterThanOrEqual(2);
+    expect(mumbaiVenues.every((v) => v.city === "Mumbai")).toBe(true);
+
+    const delhiMatches = listMatches({ city: "Delhi NCR" });
+    expect(delhiMatches.length).toBeGreaterThanOrEqual(1);
+    expect(delhiMatches.every((m) => m.venueCity === "Delhi NCR")).toBe(true);
+
+    const hydPlayers = listPlayers({ city: "Hyderabad" });
+    expect(hydPlayers.length).toBeGreaterThanOrEqual(1);
+    expect(hydPlayers.every((p) => p.city === "Hyderabad")).toBe(true);
+
+    const puneSquads = listSquads(undefined, "Pune");
+    expect(puneSquads.length).toBeGreaterThanOrEqual(1);
+    expect(puneSquads.every((s) => s.city === "Pune")).toBe(true);
   });
 });
