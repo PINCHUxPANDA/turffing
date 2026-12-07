@@ -11,7 +11,7 @@ import {
   slugify,
 } from "./domain";
 import { CITY_CENTER_COORDS } from "./city";
-import { seedDatabase, seedMultiCityExpansion } from "./seed";
+import { seedDatabase, seedExpandedTurfsData, seedMultiCityExpansion } from "./seed";
 import type {
   Booking,
   ChecklistItem,
@@ -245,6 +245,10 @@ export function getDb(options?: { skipSeed?: boolean }): DatabaseSync {
       const mumbaiVenue = db.prepare("SELECT id FROM venues WHERE id = 'ven_mumbai_bandra'").get();
       if (!mumbaiVenue) {
         seedMultiCityExpansion(db);
+      }
+      const expandedVenue = db.prepare("SELECT id FROM venues WHERE id = 'ven_blr_koramangala_sky'").get();
+      if (!expandedVenue) {
+        seedExpandedTurfsData(db);
       }
     }
   }

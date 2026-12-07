@@ -128,13 +128,15 @@ describe("Turffing database transactions & auth", () => {
   });
 
   it("filters venues, matches, players, and squads cleanly by selected city", () => {
-    const mumbaiVenues = listVenues({ city: "Mumbai" });
-    expect(mumbaiVenues.length).toBeGreaterThanOrEqual(2);
-    expect(mumbaiVenues.every((v) => v.city === "Mumbai")).toBe(true);
+    for (const city of ["Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Pune"]) {
+      const cityVenues = listVenues({ city });
+      expect(cityVenues.length).toBeGreaterThanOrEqual(3);
+      expect(cityVenues.every((v) => v.city === city)).toBe(true);
 
-    const delhiMatches = listMatches({ city: "Delhi NCR" });
-    expect(delhiMatches.length).toBeGreaterThanOrEqual(1);
-    expect(delhiMatches.every((m) => m.venueCity === "Delhi NCR")).toBe(true);
+      const cityMatches = listMatches({ city });
+      expect(cityMatches.length).toBeGreaterThanOrEqual(2);
+      expect(cityMatches.every((m) => m.venueCity === city)).toBe(true);
+    }
 
     const hydPlayers = listPlayers({ city: "Hyderabad" });
     expect(hydPlayers.length).toBeGreaterThanOrEqual(1);
