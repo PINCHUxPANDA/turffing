@@ -37,14 +37,26 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="text-xs font-bold tracking-wider text-slate-400 uppercase">Venue Partners</h4>
+          <h4 className="text-xs font-bold tracking-wider text-slate-400 uppercase">Venue Partners & Contact</h4>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link href="/partner" className="hover:text-white">Partner Slot Manager</Link></li>
-            <li><Link href="/auth" className="hover:text-white">Partner Demo Account</Link></li>
+            <li><Link href="/contact" className="hover:text-white">Contact Us</Link></li>
           </ul>
-          <p className="mt-4 text-xs text-slate-500">
-            Atomic SQLite slot locks · Role-based API auth · Real-time waitlist promotion.
-          </p>
+          <div className="mt-4 space-y-1 text-xs text-slate-400">
+            <p className="font-semibold text-slate-200">Chaitanya Rawat</p>
+            <p>
+              Phone:{" "}
+              <a href="tel:7011296378" className="text-lime-300 hover:underline">
+                7011296378
+              </a>
+            </p>
+            <p>
+              Email:{" "}
+              <a href="mailto:chaitanyarawat2006@gmail.com" className="text-lime-300 hover:underline">
+                chaitanyarawat2006@gmail.com
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

@@ -133,3 +133,14 @@ export const respondInviteSchema = z.object({
   inviteId: z.string().min(1),
   status: z.enum(["ACCEPTED", "DECLINED"]),
 });
+
+export const contactSubmissionSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your name").max(80),
+  email: z.string().trim().email("Please enter a valid email"),
+  phone: z.string().trim().min(7, "Please enter a valid phone number").max(20).optional().or(z.literal("")),
+  city: z.string().trim().min(2).max(50).default("Bengaluru"),
+  topic: z
+    .enum(["Turf Partnership", "Booking Support", "Match & Squad Help", "Feedback"])
+    .default("Turf Partnership"),
+  message: z.string().trim().min(10, "Message must be at least 10 characters").max(1000),
+});

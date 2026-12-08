@@ -193,3 +193,15 @@ export interface MatchInvite {
   message: string;
   createdAt: string;
 }
+
+export interface ContactSubmission {
+  id: string;
+  ticketCode: string;
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  topic: string;
+  message: string;
+  createdAt: string;
+}

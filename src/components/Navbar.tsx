@@ -10,6 +10,7 @@ import {
   PlusCircle,
   Trophy,
   Building2,
+  Phone,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -24,6 +25,7 @@ const NAV_LINKS = [
   { href: "/matches", label: "Matches", icon: Trophy },
   { href: "/players", label: "Players & Squads", icon: Users },
   { href: "/partner", label: "Partner Portal", icon: Building2 },
+  { href: "/contact", label: "Contact Us", icon: Phone },
 ];
 
 export function Navbar() {

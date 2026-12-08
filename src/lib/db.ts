@@ -15,6 +15,7 @@ import { seedDatabase, seedExpandedTurfsData, seedMultiCityExpansion } from "./s
 import type {
   Booking,
   ChecklistItem,
+  ContactSubmission,
   MatchInvite,
   MatchMessage,
   MatchParticipant,
@@ -219,6 +220,18 @@ function initSchema(db: DatabaseSync): void {
       message TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL,
       UNIQUE(match_id, recipient_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS contact_messages (
+      id TEXT PRIMARY KEY,
+      ticket_code TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL DEFAULT 'Bengaluru',
+      topic TEXT NOT NULL,
+      message TEXT NOT NULL,
+      created_at TEXT NOT NULL
     );
 
     CREATE INDEX IF NOT EXISTS idx_venues_city ON venues(city);
@@ -1641,4 +1654,58 @@ export function respondToInvite(inviteId: string, userId: string, status: "ACCEP
       // If already in match, ignore
     }
   }
+}
+
+// ============================================================================
+// CONTACT US / SUPPORT SUBMISSIONS
+// ============================================================================
+
+export function createContactSubmission(input: {
+  name: string;
+  email: string;
+  phone?: string;
+  city: string;
+  topic: string;
+  message: string;
+}): ContactSubmission {
+  const db = getDb();
+  const id = `cnt_${crypto.randomUUID().slice(0, 10)}`;
+  const ticketCode = `SUP-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+  const now = new Date().toISOString();
+
+  db.prepare(
+    `INSERT INTO contact_messages (id, ticket_code, name, email, phone, city, topic, message, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(id, ticketCode, input.name, input.email, input.phone ?? "", input.city, input.topic, input.message, now);
+
+  return {
+    id,
+    ticketCode,
+    name: input.name,
+    email: input.email,
+    phone: input.phone ?? "",
+    city: input.city,
+    topic: input.topic,
+    message: input.message,
+    createdAt: now,
+  };
+}
+
+export function listContactSubmissions(): ContactSubmission[] {
+  const db = getDb();
+  const rows = db
+    .prepare("SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 50")
+    .all() as Record<string, unknown>[];
+
+  return rows.map((r) => ({
+    id: String(r.id),
+    ticketCode: String(r.ticket_code),
+    name: String(r.name),
+    email: String(r.email),
+    phone: String(r.phone),
+    city: String(r.city),
+    topic: String(r.topic),
+    message: String(r.message),
+    createdAt: String(r.created_at),
+  }));
 }

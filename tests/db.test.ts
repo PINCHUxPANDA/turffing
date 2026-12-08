@@ -6,10 +6,12 @@ import { hashPassword, signSessionToken, verifyPassword, verifySessionToken } fr
 import {
   cancelBooking,
   createBooking,
+  createContactSubmission,
   createMatch,
   getDb,
   getMatchDetail,
   joinOrLeaveOrCheckInMatch,
+  listContactSubmissions,
   listMatches,
   listPlayers,
   listSquads,
@@ -145,5 +147,20 @@ describe("Turffing database transactions & auth", () => {
     const puneSquads = listSquads(undefined, "Pune");
     expect(puneSquads.length).toBeGreaterThanOrEqual(1);
     expect(puneSquads.every((s) => s.city === "Pune")).toBe(true);
+  });
+
+  it("persists contact us submissions with a support ticket code", () => {
+    const saved = createContactSubmission({
+      name: "Chaitanya Rawat",
+      email: "chaitanyarawat2006@gmail.com",
+      phone: "7011296378",
+      city: "Delhi NCR",
+      topic: "Turf Partnership",
+      message: "Looking to onboard a new 7v7 floodlight turf in Gurugram.",
+    });
+
+    expect(saved.ticketCode).toMatch(/^SUP-[A-F0-9]{6}$/);
+    const all = listContactSubmissions();
+    expect(all.some((item) => item.id === saved.id && item.phone === "7011296378")).toBe(true);
   });
 });
